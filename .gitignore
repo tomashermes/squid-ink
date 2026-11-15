@@ -1,2 +1,5 @@
+admob.config.json
+ios/App/Pods/
+android/
 .DS_Store
 Thumbs.db

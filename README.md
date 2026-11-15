@@ -79,4 +79,26 @@ The `[ENGINE]` block is DOM-free and Node-importable (marker comments
 - Gooey ink uses canvas `blur` compositing (feature-detected); browsers without
   `ctx.filter` fall back to crisp overlapping blobs.
 
+## AdMob readiness (nothing ships yet — deliberate)
+
+The web game has **no ads and no SDK code**; AdMob cannot serve to browsers
+anyway. For when this game is wrapped for the App Store / Google Play
+(Capacitor path), `ads/` contains the prepared seam:
+
+- `ads/admob.config.example.json` — Google's **official demo test** ad-unit
+  IDs (verified against developers.google.com, 14.11.2026) + clearly marked
+  `REPLACE_ME` slots for production IDs. Copy to `admob.config.json` (gitignored).
+- `ads/AdsBridge.js` — not loaded by `index.html`; a no-op-in-browser state
+  seam (`screenChanged('ready'|'flying'|'dead'|'paused')`) where the native
+  wrapper attaches banner show/hide.
+- `ads/ADMOB-README.md` — the full playbook: packaging steps, manifest /
+  Info.plist entries, chosen format (bottom-anchored adaptive banner, **only
+  on start & game-over screens — never during play**), UMP consent, ATT
+  guidance (default: **not** requested, app tracks nothing), console checklists.
+
+Note the tension honestly: "no ads" is part of this game's stated design.
+The chosen placement + no-revive rule keeps ad policy and design law from
+contradicting each other; anything beyond one menu banner should update this
+section first.
+
 © The code and this game are yours to do whatever you like with.

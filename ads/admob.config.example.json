@@ -1,0 +1,64 @@
+{
+  "$comment": [
+    "Squid Ink — AdMob configuration template.",
+    "Copy to admob.config.json (gitignored) and fill the REPLACE_ME slots.",
+    "All ca-app-pub-3940256099942544/* values are Google's OFFICIAL demo test",
+    "units (developers.google.com/admob/{android,ios}/test-ads, checked",
+    "14.11.2026). They are safe for development and NEVER monetize.",
+    "Production IDs must come from your own AdMob console — do not invent them."
+  ],
+  "enabled": false,
+  "mode": "development",
+
+  "testAppId": "ca-app-pub-3940256099942544~145800",
+  "productionAppId": "REPLACE_ME_CA_APP_PUB_YOUR_APP_ID",
+
+  "android": {
+    "demoAdUnitIds": {
+      "anchoredAdaptiveBanner": "ca-app-pub-3940256099942544/9214589741",
+      "fixedBanner": "ca-app-pub-3940256099942544/6300978111",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712",
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "appOpen": "ca-app-pub-3940256099942544/9257395921",
+      "native": "ca-app-pub-3940256099942544/2247696110"
+    },
+    "adUnitIds": {
+      "banner": "REPLACE_ME_ANDROID_BANNER_UNIT_ID"
+    }
+  },
+
+  "ios": {
+    "demoAdUnitIds": {
+      "anchoredAdaptiveBanner": "ca-app-pub-3940256099942544/2435281174",
+      "fixedBanner": "ca-app-pub-3940256099942544/2934735716",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910",
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "appOpen": "ca-app-pub-3940256099942544/5575463023",
+      "native": "ca-app-pub-3940256099942544/3986624511"
+    },
+    "adUnitIds": {
+      "banner": "REPLACE_ME_IOS_BANNER_UNIT_ID"
+    }
+  },
+
+  "placement": {
+    "$comment": "See ADMOB-README 'Ad format & placement policy'. Do not change without re-reading it.",
+    "format": "anchored-adaptive-banner",
+    "position": "bottom",
+    "visibleOnScreens": ["start", "gameover"],
+    "hiddenDuring": ["flying", "paused"],
+    "interstitials": false,
+    "rewarded": false,
+    "appOpen": false
+  },
+
+  "privacy": {
+    "$comment": "Recommended default = non-personalized ads behind a UMP consent gate; ATT stays OFF unless you knowingly switch to personalized.",
+    "personalizedAds": false,
+    "umpConsent": true,
+    "umpPrivacyOptionsUrl": "REPLACE_ME_PRIVACY_OPTIONS_URL_FROM_ADME",
+    "appTrackingTransparency": false,
+    "tagForChildDirectedTreatment": false,
+    "underAgeOfConsentRegion": "auto (EEA/UK/CH users get consent gate; defaults to non-personalized without)"
+  }
+}
