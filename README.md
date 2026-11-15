@@ -20,6 +20,7 @@ graceful system fallback when offline.)
 | Flap feedback | wing tick | **cosmetic ink puff particle system** (6–12 blobs/flap, water drag, grow, ~1–1.5 s fade, blur-merged gooey look; never collides) |
 | Hazards | black ink drips | bioluminescent kelp/tube-coral stalactites — **identical lifecycle, hitboxes & planting rule** |
 | Ambience | static speckle | god rays, caustics, parallax fish shoal, rising bubbles, plankton, swaying seaweed/anemones/corals/shells, vignette |
+| Audio | sfx only | **a playful underwater song** — WebAudio sequencer: bouncy C–G–Am–F riff on a wobbling triangle lead, walking sine bass, bubble offbeats, dotted-eighth echo, a whisper of current, distant whales · **squishy water-blob "gloop" on every flap** (pitch-diving body + noise spray + pop-back, randomized per puff) |
 | UI | serif, paper | Fredoka HUD, glass round buttons, **dedicated ⏸ button + P/Esc + tab-blur auto-pause** (freezes physics, ink, animation and AudioContext; jump-free resume via per-frame delta-time) |
 
 ## Play
