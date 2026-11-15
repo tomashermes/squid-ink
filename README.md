@@ -51,7 +51,10 @@ No accounts, no backend, no telemetry. Stored on-device in `localStorage`:
 best distance (`squidink.best`) and sound preference (`squidink.sound`). No
 streaks, timers, energy, ads, loot, or forced restarts — the run ends when you
 crash and restarting is always your own click. Music/sfx are 100 % WebAudio
-synthesis (no files, no downloads).
+synthesis (no files, no downloads). Two ambience themes: the default playful
+underwater song, or a bubbles-and-sea soundscape selected by setting
+`window.SQUID_INK_AMBIENCE = "ocean"` before the first run (used by the
+Android wrapper repo, `squid-ink-play`). The squishy flap sound is shared.
 
 ## Verification (run without a browser — 2026-11-14, Node 26)
 

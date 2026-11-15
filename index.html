@@ -822,12 +822,14 @@ function drawOcto() {
 
 /* ------------------------------------------------------------------
    ##  [AUDIO]  WebAudio music + sfx — all generated, zero files  ##
-   ##  A simple playful underwater song: bouncy C–G–Am–F riff on   ##
-   ##  a wobbling triangle lead, walking sine bass, bubble         ##
-   ##  offbeats, echo + a whisper of current; distant whale now    ##
-   ##  and then. Squishy water-blob "gloop" on flap, tick on       ##
-   ##  harden, low blub on death. Music SUSPENDS with the         ##
-   ##  AudioContext while paused (see [PAUSE]).                   ##
+   ##  Two ambience themes: the playful underwater SONG (bouncy    ##
+   ##  C–G–Am–F riff, wobbling triangle lead, walking sine bass,   ##
+   ##  bubble offbeats, echo, whale cameos) — or window.SQUID_INK_ ##
+   ##  AMBIENCE="ocean": bubbles + sea soundscape (brown-noise     ##
+   ##  surge, slow surf, rising bubble chirps). Squishy water-     ##
+   ##  blob "gloop" on flap either way; tick on harden, low blub   ##
+   ##  on death. Music SUSPENDS with the AudioContext while        ##
+   ##  paused (see [PAUSE]).                                      ##
    ------------------------------------------------------------------ */
 var AC = null, musicGain = null, sfxGain = null, musicTimer = null;
 var leadBus = null, vibDepth = null, sprayBuf = null;
@@ -853,6 +855,10 @@ function startMusic() {
   if (!AC || musicTimer) return;
   var now = AC.currentTime;
   musicGain.gain.setTargetAtTime(soundOn ? 0.9 : 0, now, 1.5);
+  // Theme seam: the Android wrapper (squid-ink-play) pre-sets
+  // window.SQUID_INK_AMBIENCE = "ocean" for a bubbles-and-sea soundscape;
+  // the browser game keeps the song. Squishy flaps are shared by both.
+  if (typeof window !== "undefined" && window.SQUID_INK_AMBIENCE === "ocean") { startOcean(); return; }
   // 1. a whisper of water current beneath the song
   var len = Math.floor(AC.sampleRate * 2), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
   for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.5;
@@ -904,6 +910,56 @@ function tone(midi, t, dur, vol, type, cut, glideUp) {
   if (vibDepth) vibDepth.connect(o.detune);
   g.connect(leadBus || musicGain);
   o.start(t); o.stop(t + dur + 0.03);
+}
+/* --- ocean theme: bubbles + sea, no melody (window.SQUID_INK_AMBIENCE="ocean") --- */
+function startOcean() {
+  var t0 = AC.currentTime;
+  // 1. deep surge: brown noise under a lowpass whose level AND cutoff breathe
+  var len = Math.floor(AC.sampleRate * 3), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0), last = 0;
+  for (var i = 0; i < len; i++) { last = (last + (Math.random() * 2 - 1) * 0.02) / 1.02; d[i] = Math.max(-1, Math.min(1, last * 3.5)); }
+  var cur = AC.createBufferSource(); cur.buffer = buf; cur.loop = true;
+  var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 340; lp.Q.value = 0.5;
+  var cg = AC.createGain(); cg.gain.value = 0.11;
+  var sw1 = AC.createOscillator(); sw1.frequency.value = 0.07;              // surge every ~14 s
+  var wg1 = AC.createGain(); wg1.gain.value = 0.06; sw1.connect(wg1); wg1.connect(cg.gain);
+  var sw2 = AC.createOscillator(); sw2.frequency.value = 0.11;
+  var wg2 = AC.createGain(); wg2.gain.value = 150; sw2.connect(wg2); wg2.connect(lp.frequency);
+  cur.connect(lp); lp.connect(cg); cg.connect(musicGain);
+  cur.start(t0); sw1.start(t0); sw2.start(t0);
+  // 2. distant surf: white noise through a low bandpass, very slow swell
+  var sbuf = AC.createBuffer(1, len, AC.sampleRate), sd = sbuf.getChannelData(0);
+  for (var j = 0; j < len; j++) sd[j] = (Math.random() * 2 - 1) * 0.5;
+  var surf = AC.createBufferSource(); surf.buffer = sbuf; surf.loop = true;
+  var bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 720; bp.Q.value = 0.4;
+  var sg = AC.createGain(); sg.gain.value = 0.02;
+  var sw3 = AC.createOscillator(); sw3.frequency.value = 0.033;
+  var wg3 = AC.createGain(); wg3.gain.value = 0.012; sw3.connect(wg3); wg3.connect(sg.gain);
+  surf.connect(bp); bp.connect(sg); sg.connect(musicGain);
+  surf.start(t0); sw3.start(t0);
+  // 3. bubbles: irregular clusters of rising chirps, occasional big bottom bubble
+  musicTimer = setInterval(function () {
+    if (!soundOn || !AC || AC.state !== "running" || paused()) return;
+    if (Math.random() < 0.62) bubbleCluster();
+  }, 420);
+}
+function bubbleCluster() {
+  var n = 1 + Math.floor(Math.random() * 3), t = AC.currentTime + 0.02;
+  for (var i = 0; i < n; i++) {
+    bob(260 + Math.random() * 1100, t, 0.06 + Math.random() * 0.1, 0.03 + Math.random() * 0.05);
+    t += 0.09 + Math.random() * 0.16;
+  }
+  if (Math.random() < 0.12) bob(90 + Math.random() * 90, AC.currentTime + 0.05, 0.34, 0.055);
+}
+function bob(f, t, dur, vol) {                        // one rising bubble chirp
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f * 2, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.3));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t + dur + 0.02);
 }
 function whale(when) {                                  // distant, lonely, lovely
   var t = when || AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), vib = AC.createOscillator(), vg = AC.createGain();
