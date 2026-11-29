@@ -47,14 +47,14 @@ that's exactly what `AdsBridge.js` assumes.
 ```xml
 <meta-data
     android:name="com.google.android.gms.ads.APPLICATION_ID"
-    android:value="ca-app-pub-3940256099942544~145800"/> <!-- TEST app id; swap for yours -->
+    android:value="ca-app-pub-3940256099942544~3347511713"/> <!-- Android TEST app id (Google quick-start); swap for yours. NOT ~145800 — GMA 25.x rejects the 6-digit suffix and kills the app before launch -->
 ```
 
 **iOS** — `ios/App/App/Info.plist`:
 
 ```xml
 <key>GADApplicationIdentifier</key>
-<string>ca-app-pub-3940256099942544~145800</string> <!-- TEST; swap -->
+<string>ca-app-pub-3940256099942544~1458002511</string> <!-- iOS TEST app id (from Google's iOS guide); swap -->
 ```
 
 plus the **SKAdNetworkItems** list — copy the current block verbatim from

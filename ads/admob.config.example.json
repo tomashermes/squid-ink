@@ -10,7 +10,7 @@
   "enabled": false,
   "mode": "development",
 
-  "testAppId": "ca-app-pub-3940256099942544~145800",
+  "testAppId": "ca-app-pub-3940256099942544~3347511713",
   "productionAppId": "REPLACE_ME_CA_APP_PUB_YOUR_APP_ID",
 
   "android": {
