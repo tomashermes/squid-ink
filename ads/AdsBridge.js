@@ -21,11 +21,10 @@
  *   SquidAds.screenChanged(name)      // 'ready' | 'flying' | 'dead' | 'paused'
  *   SquidAds.state()                  // {enabled, screen, bannerVisible}
  *
- * Screen-policy (hard requirements, do not "improve"):
- *   - banner VISIBLE only on 'ready' (start) and 'dead' (game-over) screens
- *   - banner HIDDEN during 'flying' and 'paused' — flapping is tap-anywhere;
- *     an ad during play would cause mis-clicks (AdMob placement policy) and
- *     fight the game's no-pressure design.
+ * Screen-policy (owner decision 29.11.2026):
+ *   - banner VISIBLE at the bottom on every screen, including 'flying' and
+ *     'paused' (was ready/dead-only; the old rule was retired by the owner —
+ *     note the tap-anywhere mis-click trade-off stays documented in PUBLISH.md)
  */
 (function () {
   "use strict";
@@ -79,7 +78,7 @@
       state.bannerVisible = want;
       if (!isNative) return; // no-op on web — this line keeps browser behavior byte-identical
       // NATIVE HOOK:
-      //   want ? showBanner(state.config) : hideBanner();
+      //   want ? showBanner(state.config) : hideBanner();  // banner now up on ALL screens (owner 29.11)
       log("banner " + (want ? "would show" : "would hide") + " (screen=" + name + ")");
     },
 
