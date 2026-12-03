@@ -8,8 +8,9 @@ glowing kelp stalactite ~1.6 s-of-scroll ahead of you, exactly where you keep
 returning; it hardens, then dissolves. Vary your height and you grow nothing.
 
 One **self-contained `index.html`** — canvas game, styling, and WebAudio sound
-all in one file. (The only external reference is the Fredoka webfont, with a
-graceful system fallback when offline.)
+all in one file. (The only external references are the Fredoka webfont, with a
+graceful system fallback when offline, and `squid-ink-icon.png` — the shipped
+app icon, shown as the main-menu logo.)
 
 ## What changed vs Ink Flight v1
 

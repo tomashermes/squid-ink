@@ -61,18 +61,42 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
 .overlay {
   position: absolute; inset: 0; z-index: 10;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 14px; text-align: center; padding: 24px;
+  gap: 14px; text-align: center; padding: 22px 20px;
   background: rgba(14, 32, 78, .58);
   -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  overflow-y: auto;
 }
 .overlay h1 { font-size: clamp(38px, 9vw, 72px); font-weight: 700; letter-spacing: 1px;
               text-shadow: 0 4px 18px rgba(4,10,40,.6); }
 .overlay h1 em { font-style: normal; color: var(--teal-glow); }
 .tagline { font-size: 17px; opacity: .88; margin-top: -6px; }
-.howto { list-style: none; max-width: 52ch; display: grid; gap: 9px;
-         font-size: 15.5px; line-height: 1.5; opacity: .95; }
-.howto .glow { color: var(--teal-glow); font-weight: 600; }
-.howto .wet  { color: var(--violet); font-weight: 600; }
+/* menu logo = the shipped app icon (squid-ink-icon), drawn as a rounded tile */
+#logo {
+  display: block; width: clamp(132px, 38vw, 206px); height: auto; flex: 0 0 auto;
+  border-radius: 24%; background: #EAF7F4;
+  box-shadow: 0 12px 32px rgba(4,10,40,.45), inset 0 0 0 2px rgba(255,255,255,.4);
+}
+/* menu description: plain paragraphs, bold lead-ins, exact copy */
+.desc { list-style: none; max-width: 46ch; display: grid; gap: 11px;
+        font-size: 15.5px; line-height: 1.48; opacity: .95; }
+.desc b { font-weight: 700; }
+.diveTag { font: 700 15px "Fredoka", sans-serif; letter-spacing: .22em;
+           text-indent: .22em; opacity: .8; margin-top: -2px; }
+/* the on-screen TAP prompt (gameplay screen, before the first tap) */
+#tapHint {
+  position: absolute; left: 0; right: 0; top: 56%; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  pointer-events: none; text-align: center;
+  text-shadow: 0 4px 16px rgba(4,10,40,.6);
+}
+#tapHint .word { font: 700 clamp(28px, 7.5vw, 42px) "Fredoka", sans-serif;
+                 letter-spacing: .26em; text-indent: .26em;
+                 animation: tapPulse 1.5s ease-in-out infinite; }
+#tapHint .sub { font-size: 13px; letter-spacing: .08em; opacity: .82; }
+@keyframes tapPulse {
+  0%, 100% { opacity: .5;  transform: translateY(0)    scale(.97); }
+  50%      { opacity: 1;   transform: translateY(-4px) scale(1.04); }
+}
 .big {
   font: 700 20px "Fredoka", sans-serif; padding: 13px 46px; border-radius: 40px;
   border: 2px solid rgba(255,255,255,.6); background: var(--coral); color: #22103A;
@@ -101,24 +125,20 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
   </div>
 
   <div id="startScreen" class="overlay">
-    <h1>Squid <em>Ink</em></h1>
-    <p class="tagline">the Ink Flight makeover &mdash; flap through the coral tunnel</p>
-    <ul class="howto">
-      <li><b>Press Space</b> (or tap / Dive) to start &mdash; you glide safely for a heartbeat
-          before the current takes hold, so no early falls and no accidental jumps.</li>
-      <li><b>Tap / click / Space</b> &mdash; jet-propel upward. Every flap puffs harmless ink behind you.</li>
-      <li>Fly lazy: flap after flap <b>at the same height</b>, and each one casts a
-          <span class="glow">fisherman's net</span> about two seconds ahead, exactly where you keep returning.</li>
-      <li><span class="wet">Translucent = still being cast</span> and harmless; then the corks snap and it
-          <b>sets solid</b> &mdash; a set net snags you like the rocks &mdash; before it frays away.</li>
-      <li><span class="glow">Catch a glowing fish</span> on the way and it harpoons you forward &mdash;
-          a strong surge, so gaining ground never depends on a perfect jump.</li>
-      <li>Rule of the squid: <b>vary your height and you cast nothing.</b> Dodge the coral tunnel&hellip;
-          and your own habits.</li>
-      <li><b>P / Esc</b> pauses &mdash; it also auto-pauses when you switch tabs.</li>
-    </ul>
+    <img id="logo" src="squid-ink-icon.png" alt="Squid Ink" width="512" height="512">
+    <div class="desc">
+      <p><b>Tap</b> to start and to flap upward.</p>
+      <p><b>Fisherman's net:</b> Flap at the same height repeatedly and you cast a net ahead. Translucent means harmless. Once it turns solid, it snags you. Vary your height to cast nothing.</p>
+      <p><b>Catch a glowing fish</b> and it harpoons you forward.</p>
+    </div>
+    <p class="diveTag">[ Dive ]</p>
     <button id="playBtn" class="big">Dive</button>
     <p class="quiet">no accounts &middot; no timers &middot; no pressure &mdash; the only things stored on this device are your best distance and your sound preference</p>
+  </div>
+
+  <div id="tapHint" class="hidden">
+    <span class="word">TAP</span>
+    <span class="sub">to dive</span>
   </div>
 
   <div id="overScreen" class="overlay hidden">
@@ -137,8 +157,8 @@ canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: 
 </div>
 
 <script>
-/*  Squid Ink — v2 of Ink Flight (v2.1: organic reefs, net traps,
-    boost fish, safe start-glide). Single self-contained file.
+/*  Squid Ink — v2 of Ink Flight (v1.2: TAP-to-start flow, golden boost fish,
+    icon logo, R8 release). Single self-contained file.
     Layout of this script:
       [ENGINE]      pure physics/tunnel/net/fish/ink logic — no DOM, Node-testable
       [PALETTE]     every colour constant, one place
@@ -178,8 +198,8 @@ var CFG = {
   /* --- tunnel --- */
   COL_W: 16,           // sampling column width (px)
   SPEED0: 170, SPEED_MAX: 300, RAMP: 2400,  // scroll speed + difficulty ramp
-  /* --- v2.1: safe start-hold + boost fish --- */
-  HOLD_T: 1.0,         // seconds held safely in place after Space / Dive
+  /* --- v1.2 start flow: DIVE shows the sea frozen; the first TAP starts + flaps --- */
+  /* --- boost fish --- */
   FISH_FIRST: 150,     // meters of world-x before the first boost fish appears
   FISH_GAP: 230, FISH_GAP_VAR: 260,   // px between boost fish (randomised)
   BOOST_T: 1.1,        // surge duration in seconds
@@ -261,8 +281,7 @@ function create(opts) {
     ink: [],       // cosmetic ink blobs: {x,y,vx,vy,r,r0,gr,age,total}
     fish: [],      // boost fish: {x, y, r, vx, ph, hue, caught, spin, hookAt}
     sparks: [],    // cosmetic catch sparks: {x, y, vx, vy, age, total}
-    status: "ready",   // ready | hold | flying | dead | paused
-    hold: 0,           // seconds left of the safe start-hold
+    status: "ready",   // ready (frozen, waits for TAP) | flying | dead | paused
     boost: 0,          // seconds left of a fish-catch surge
     _fishAt: CFG.FISH_FIRST,   // world dist of the next boost fish spawn
     deadCause: null,
@@ -272,13 +291,13 @@ function create(opts) {
   };
 }
 
-/* --- the v2.1 start flow: Space/tap arms the run, then a 1 s safe glide
-   locks the player in place (no gravity, no scroll, no accidental flap)
-   before normal gameplay begins. --- */
-function startHold(w) {
-  if (w.status !== "ready") return w;
-  w.status = "hold";
-  w.hold = CFG.HOLD_T;
+/* --- the v1.2 start flow: a run is created in "ready" — the gameplay screen
+   is visible but completely frozen (no scroll, no gravity, no movement). The
+   player's first TAP calls beginFlight(): the run starts and that very tap is
+   the first upward flap. --- */
+function beginFlight(w) {
+  if (!w || w.status !== "ready") return w;
+  w.status = "flying";
   return w;
 }
 
@@ -394,14 +413,7 @@ function flap(w) {
 }
 
 function step(w, dt) {
-  if (w.status === "hold") {            // safe glide: locked in place, only the timer runs
-    w.t += dt;
-    w.hold -= dt;
-    w.octo.y = CFG.H / 2 + Math.sin(w.t * 6) * 6;   // gentle idle bob (never leaves centre)
-    if (w.hold <= 0) { w.hold = 0; w.status = "flying"; }
-    return;
-  }
-  if (w.status !== "flying") return;   // paused / dead / ready: physics frozen
+  if (w.status !== "flying") return;   // ready / paused / dead: physics frozen
   w.t += dt;
   if (w.boost > 0) w.boost = Math.max(0, w.boost - dt);
   var boosting = w.boost > 0;
@@ -469,7 +481,7 @@ function meters(w) { return Math.floor(w.dist / 12); }
 if (typeof document === "undefined") {          // we're in Node (tests)
   return { CFG: CFG, create: create, flap: flap, step: step, die: die,
            updateInk: updateInk, octoWX: octoWX, meters: meters, mulberry32: mulberry32,
-           startHold: startHold, spawnFish: spawnFish, catchFish: catchFish };
+           beginFlight: beginFlight, spawnFish: spawnFish, catchFish: catchFish };
 }
 
 /* ---------------------------------------------------------------
@@ -495,8 +507,9 @@ var PAL = {
   netRopeHi: "rgba(255,214,228,.55)",
   netGhost: "rgba(150,255,225,",                       // + alpha + ")" — being-cast preview
   cork: "#FF9E6D", corkDark: "#C8563C", sink: "#2B2140",
-  // v2.1 — boost fish (interactive, glowing): [glow, body] pairs
-  boostFish: [["#7DE8D2", "#1FA08C"], ["#FFD37E", "#E8963C"], ["#B9A2FF", "#7A5CE0"]],
+  // v1.2 — boost fish are ALWAYS golden so they read instantly as "catch me":
+  // [highlight, body, fin]. The decorative shoal is untouched (PAL.schoolTints).
+  goldFish: ["#FFE9A8", "#F2B233", "#C4861A"],
   spark: "255,244,190",                                // rgb of catch sparks
   streak: "125,232,210",                               // rgb of boost speed-lines
   // v2.1 — sunken treasure + soft seabed sand
@@ -515,7 +528,7 @@ var PAL = {
 };
 
 var E = { CFG: CFG, create: create, flap: flap, step: step, die: die,
-          updateInk: updateInk, octoWX: octoWX, meters: meters, startHold: startHold };
+          updateInk: updateInk, octoWX: octoWX, meters: meters, beginFlight: beginFlight };
 
 /* ------------------------------------------------------------------
    ##  [SCENE]  background, light rays, caustics, ambient life     ##
@@ -1026,39 +1039,52 @@ function hexA(hex, a) {           // "#RRGGBB" → "rgba(r,g,b,a)"
 /* ------------------------------------------------------------------
    ##  [BOOST FISH]  the catchable glowing shoal + surge effects  ##
    ##  non-lethal, interactive: touch one → strong forward boost. ##
+   ##  EVERY boost fish is golden + glowing (v1.2) so the player   ##
+   ##  recognises the only catchable fish at a glance; the plain   ##
+   ##  decorative shoal behind the rocks is left unchanged.        ##
    ------------------------------------------------------------------ */
 function drawBoostFish(vw) {
   if (!world) return;
+  var G = PAL.goldFish;                                 // [highlight, body, fin]
   world.fish.forEach(function (f) {
     var px = f.x - world.dist;
     if (px < -70 || px > vw + 70) return;
-    var set = PAL.boostFish[f.hue % PAL.boostFish.length];
     var wig = Math.sin(animT * 9 + f.ph) * 2;
+    var pulse = 0.5 + 0.5 * Math.sin(animT * 4.2 + f.ph);   // breathing glow
     ctx.save();
     ctx.translate(px, f.y + Math.sin(animT * 2.2 + f.ph) * 5);
     if (f.caught) {
       ctx.rotate(-f.spin);
       ctx.globalAlpha = Math.max(0, 1 - (world.t - f.hookAt) / 1.5);
     }
-    // glow halo — makes boost fish unmistakably "catch me"
-    var hg = ctx.createRadialGradient(0, 0, 2, 0, 0, f.r * 2.6);
-    hg.addColorStop(0, hexA(set[0], 0.35)); hg.addColorStop(1, hexA(set[0], 0));
-    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, f.r * 2.6, 0, 7); ctx.fill();
+    // golden halo — unmistakable "catch me" glow
+    var hr = f.r * (3.1 + 0.45 * pulse);
+    var hg = ctx.createRadialGradient(0, 0, 1, 0, 0, hr);
+    hg.addColorStop(0, hexA(G[0], 0.5 + 0.25 * pulse));
+    hg.addColorStop(0.45, hexA(G[1], 0.3 + 0.15 * pulse));
+    hg.addColorStop(1, hexA(G[1], 0));
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, hr, 0, 7); ctx.fill();
     // tail fin
-    ctx.fillStyle = set[1];
+    ctx.fillStyle = G[2];
     ctx.beginPath(); ctx.moveTo(f.r * 0.6, 0);
     ctx.lineTo(f.r * 1.5, -f.r * 0.55 + wig); ctx.lineTo(f.r * 1.5, f.r * 0.55 + wig);
     ctx.closePath(); ctx.fill();
-    // body
+    // body — golden gradient with a bright rim so it shines on any background
     var bg = ctx.createLinearGradient(0, -f.r, 0, f.r);
-    bg.addColorStop(0, set[0]); bg.addColorStop(1, set[1]);
+    bg.addColorStop(0, G[0]); bg.addColorStop(0.55, G[1]); bg.addColorStop(1, G[2]);
     ctx.fillStyle = bg;
-    ctx.beginPath(); ctx.ellipse(0, 0, f.r * 1.15, f.r * 0.62, 0, 0, 7); ctx.fill();
-    // dorsal fin + eye (facing the player)
-    ctx.fillStyle = set[1];
+    ctx.strokeStyle = hexA(G[0], 0.85); ctx.lineWidth = Math.max(1, f.r * 0.13);
+    ctx.beginPath(); ctx.ellipse(0, 0, f.r * 1.15, f.r * 0.62, 0, 0, 7);
+    ctx.fill(); ctx.stroke();
+    // dorsal fin
+    ctx.fillStyle = G[2];
     ctx.beginPath(); ctx.moveTo(-2, -f.r * 0.5);
     ctx.quadraticCurveTo(f.r * 0.2, -f.r * 1.15, f.r * 0.5, -f.r * 0.4);
     ctx.closePath(); ctx.fill();
+    // shine highlight along the back
+    ctx.fillStyle = hexA(G[0], 0.75);
+    ctx.beginPath(); ctx.ellipse(f.r * 0.05, -f.r * 0.26, f.r * 0.52, f.r * 0.14, -0.12, 0, 7); ctx.fill();
+    // eye (facing the player)
     ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-f.r * 0.55, -f.r * 0.12, 2.1, 0, 7); ctx.fill();
     ctx.fillStyle = PAL.pupil; ctx.beginPath(); ctx.arc(-f.r * 0.6, -f.r * 0.1, 1.1, 0, 7); ctx.fill();
     ctx.restore();
@@ -1086,19 +1112,7 @@ function drawBoostFx() {
   }
 }
 
-/* the safe-glide countdown: a closing ring + hint around the locked octo */
-function drawHoldCue() {
-  if (!world || world.status !== "hold") return;
-  var k = 1 - world.hold / CFG.HOLD_T;
-  ctx.strokeStyle = "rgba(255,255,255," + (0.55 - 0.3 * k) + ")";
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(CFG.OCTO_X, world.octo.y, 12 + 30 * (1 - k), 0, 7); ctx.stroke();
-  ctx.fillStyle = "rgba(255,255,255,.85)";
-  ctx.font = "600 15px Fredoka, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("hold steady\u2026", CFG.OCTO_X, world.octo.y - 44);
-  ctx.textAlign = "left";
-}
+/* the pre-start cue is DOM (#tapHint) — nothing to draw in the frozen state */
 
 /* ------------------------------------------------------------------
    ##  [INK PUFFS]  COSMETIC ink rendered from world.ink           ##
@@ -1456,10 +1470,9 @@ var pauseEl = document.getElementById("pauseScreen");
 var pauseBtn = document.getElementById("pauseBtn");
 function paused() { return world && world.status === "paused"; }
 function togglePause() {
-  if (!world || (world.status !== "flying" && world.status !== "hold" && world.status !== "paused")) return;
+  if (!world || (world.status !== "flying" && world.status !== "paused")) return;
   if (world.status === "paused") {
-    world.status = world._prePause || "flying";           // resumes INTO the hold if interrupted
-    if (world._prePause === "hold") world._prePause = null;
+    world.status = "flying";
     pauseEl.classList.add("hidden");
     pauseBtn.innerHTML = "&#9208;";                     // ⏸
     pauseBtn.title = "Pause (P / Esc)";
@@ -1474,7 +1487,7 @@ function togglePause() {
   }
   sfxPause();
 }
-function autoPause() { if (world && (world.status === "flying" || world.status === "hold")) togglePause(); }
+function autoPause() { if (world && world.status === "flying") togglePause(); }
 window.addEventListener("blur", autoPause);
 document.addEventListener("visibilitychange", function () { if (document.hidden) autoPause(); });
 pauseBtn.addEventListener("click", togglePause);
@@ -1485,6 +1498,7 @@ document.getElementById("resumeBtn").addEventListener("click", togglePause);
    ------------------------------------------------------------------ */
 var startEl = document.getElementById("startScreen");
 var overEl = document.getElementById("overScreen");
+var tapHintEl = document.getElementById("tapHint");
 var distEl = document.getElementById("dist");
 var bestEl = document.getElementById("best");
 bestEl.textContent = best + " m";
@@ -1506,17 +1520,26 @@ function resize() {
 window.addEventListener("resize", resize);
 
 var prevBoost = 0;      // edge-detector for the boost sfx
+/* --- v1.2 start flow ---
+   DIVE only ENTERS the sea: the run exists in "ready", the overlay closes, and
+   nothing moves (no scroll, no gravity, no flap) until the player taps.
+   The FIRST tap does both things at once — starts the run AND is the first
+   upward flap. Every later tap is a normal flap. */
+function syncTapHint() {
+  var show = !!(world && world.status === "ready");
+  tapHintEl.classList.toggle("hidden", !show);
+}
 function newRun() {
   ensureAC();
   if (AC.state === "suspended") AC.resume();
   startMusic();
   world = E.create({ seed: (Date.now() & 0xffff), worldW: W / (H / CFG.H) });
-  E.startHold(world);        // v2.1: ~1 s safe glide before gravity takes over
   prevBoost = 0;
   octoVis = { rot: 0, sq: 0, blinkTimer: 2, blink: 0 };
   poofRings.length = 0;
   startEl.classList.add("hidden"); overEl.classList.add("hidden"); pauseEl.classList.add("hidden");
   pauseBtn.innerHTML = "&#9208;";
+  syncTapHint();             // frozen sea + the TAP prompt until the first tap
 }
 function gameOver() {
   var m = E.meters(world), isBest = m > best;
@@ -1539,7 +1562,17 @@ function gameOver() {
 }
 
 function doFlap() {
-  if (!world || world.status !== "flying") return;
+  if (!world) return;
+  if (world.status === "ready") {       // FIRST tap: starts the run AND flaps
+    E.beginFlight(world);
+    E.flap(world);
+    syncTapHint();
+    sfxGo();
+    flapFx = 0.16; octoVis.sq = 1;
+    sfxFlap();
+    return;
+  }
+  if (world.status !== "flying") return;
   E.flap(world);
   flapFx = 0.16; octoVis.sq = 1;                          // squash & stretch trigger
   sfxFlap();
@@ -1551,9 +1584,9 @@ window.addEventListener("keydown", function (e) {
   if (e.target && e.target.tagName === "BUTTON") return;   // Space on a focused button = its click
   if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
     e.preventDefault();
-    if (!world) { newRun(); return; }                    // Space starts / re-dives
+    if (!world) { newRun(); return; }                    // Space enters the sea (frozen, waits for TAP)
     if (world.status === "dead") return;                 // restart stays button-driven
-    doFlap();                                            // ignored automatically during the hold
+    doFlap();                                            // starts the run on the first tap, flaps after
   } else if (e.code === "KeyP" || e.code === "Escape") {
     togglePause();
   }
@@ -1596,7 +1629,6 @@ function draw() {
     drawInk(vw, SD, shx, shy);                        // above water, below octo
     drawBoostFx();                                    // surge speed-lines
     drawOcto();
-    drawHoldCue();                                    // countdown ring during the safe glide
     // death poof rings
     poofRings.forEach(function (r) {
       var k = r.t / 0.6;
@@ -1620,23 +1652,26 @@ function frame(ts) {
   if (!H || canvas.clientWidth !== W || canvas.clientHeight !== H) { resize(); if (!H) return; }
   var dt = Math.min(0.033, (ts - lastT) / 1000 || 0.016);
   lastT = ts;                                             // keeps resume jump-free
-  var live = world && (world.status === "flying" || world.status === "hold");
-  if (live) {
-    var wasStatus = world.status;
+  var st = world ? world.status : null;
+  if (st === "flying") {
     animT += dt;
     E.step(world, dt);
-    if (wasStatus === "hold" && world.status === "flying") sfxGo();     // launch cue
     if (world.boost > prevBoost) sfxBoost();                            // rising edge = a catch
     prevBoost = world.boost;
-    updateAmbient(dt, W / (H / CFG.H), world.status === "hold" ? 12 : world.speed);
+    updateAmbient(dt, W / (H / CFG.H), world.speed);
     updateOctoVis(dt);
     if (flapFx > 0) flapFx -= dt;
-    if (world.status === "dead") gameOver();
-  } else if (world && world.status === "dead") {          // death anims keep playing
+    if (world.status === "dead") { syncTapHint(); gameOver(); }
+  } else if (st === "ready") {            // sea entered, still frozen — waits for TAP
+    animT += dt;
+    updateAmbient(dt, W / (H / CFG.H), 24);
+    updateOctoVis(dt);
+    if (flapFx > 0) flapFx -= dt;
+  } else if (st === "dead") {             // death anims keep playing
     animT += dt;
     updateAmbient(dt, W / (H / CFG.H), 0);
     E.updateInk(world, dt);
-  } else if (!world) {                                    // start screen stays alive
+  } else if (!world) {                    // start screen stays alive
     animT += dt;
     updateAmbient(dt, W / (H / CFG.H), 24);
   }
